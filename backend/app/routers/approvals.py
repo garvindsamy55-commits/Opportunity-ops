@@ -84,7 +84,10 @@ async def respond_to_approval(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Request is already {approval.status}")
 
     now = datetime.now(timezone.utc)
-    if approval.expires_at < now:
+    exp = approval.expires_at
+    if exp and exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if exp and exp < now:
         approval.status = "Expired"
         await db.commit()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Approval request has expired")

@@ -67,6 +67,16 @@ class BaseConnector(ABC):
         combined = f"{norm_title}|{norm_org}|{domain}{clean_path}"
         return hashlib.sha256(combined.encode("utf-8")).hexdigest()
 
+    @staticmethod
+    def canonicalize_url(url: str) -> str:
+        parsed = urlparse(url)
+        clean_path = parsed.path.rstrip("/")
+        query = "&".join(
+            p for p in parsed.query.split("&")
+            if not p.startswith("utm_") and not p.startswith("ref=")
+        )
+        return f"{parsed.scheme}://{parsed.netloc}{clean_path}{'?' + query if query else ''}"
+
     def parse_deadline(self, text: Optional[str]) -> Tuple[Optional[datetime], Optional[str]]:
         if not text:
             return None, None

@@ -48,18 +48,31 @@ class OpportunityBase(BaseModel):
 class OpportunityCreate(OpportunityBase):
     pass
 
-class OpportunityOut(OpportunityBase):
+class OpportunityResponse(BaseModel):
     id: str
-    canonical_url: str
-    verification_timestamp: Optional[datetime] = None
-    is_active: bool
+    title: str
+    organization: str
+    category: str
+    description: str
+    eligibility_criteria: Optional[Any] = None
+    required_skills: List[str] = Field(default_factory=list)
+    deadline: Optional[datetime] = None
+    publication_date: Optional[datetime] = None
+    application_url: str
+    source_url: str
+    location: str = "Remote / Flexible"
+    funding_details: Optional[Any] = None
+    verification_status: str = "Verified"
+    extraction_confidence: float = 0.95
+    evidence_references: Optional[Dict[str, Any]] = None
+    canonical_hash: str
+    is_duplicate: bool = False
     created_at: datetime
-    updated_at: datetime
+    last_verified_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}
 
-OpportunityResponse = OpportunityOut
+OpportunityOut = OpportunityResponse
 
 class OpportunityImportRequest(BaseModel):
     url: str

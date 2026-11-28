@@ -7,10 +7,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-# Ensure backend directory is in sys.path for both 'app' and 'backend.app' imports
+# Ensure backend directory and workspace root are in sys.path
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+WORKSPACE_DIR = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
 
 from app.config import get_settings
 from app.database import engine, Base

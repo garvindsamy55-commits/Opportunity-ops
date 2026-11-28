@@ -19,6 +19,11 @@ class ConnectorRegistry:
             )
         )
 
+    @classmethod
+    async def seed_initial_opportunities(cls, db: AsyncSession) -> List[Opportunity]:
+        registry = cls()
+        return await registry.run_discovery(db=db)
+
     async def run_discovery(
         self,
         db: AsyncSession,

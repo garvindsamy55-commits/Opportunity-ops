@@ -53,18 +53,21 @@ async def get_dashboard_stats(
         .limit(5)
     )
     deadlines_res = await db.execute(deadline_stmt)
-    upcoming_deadlines = [
-        {
+    upcoming_deadlines = []
+    for o in deadlines_res.scalars().all():
+        days_left = 0
+        if o.deadline:
+            dl = o.deadline.replace(tzinfo=timezone.utc) if o.deadline.tzinfo is None else o.deadline
+            days_left = max(0, (dl - now).days)
+        upcoming_deadlines.append({
             "id": o.id,
             "title": o.title,
             "organization": o.organization,
             "category": o.category,
             "deadline": o.deadline.isoformat() if o.deadline else None,
-            "days_left": (o.deadline - now).days if o.deadline else 0,
+            "days_left": days_left,
             "location": o.location
-        }
-        for o in deadlines_res.scalars().all()
-    ]
+        })
 
     audit_stmt = (
         select(AuditLog)

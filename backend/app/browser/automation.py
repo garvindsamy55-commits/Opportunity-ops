@@ -3,7 +3,6 @@ import asyncio
 import os
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
-from playwright.async_api import async_playwright
 from app.browser.allowlist import is_domain_allowlisted
 from app.config import get_settings
 
@@ -30,6 +29,7 @@ class BrowserAutomationAgent:
         fields_filled = 0
 
         try:
+            from playwright.async_api import async_playwright
             async with async_playwright() as p:
                 browser = await p.chromium.launch(
                     headless=settings.HEADLESS_BROWSER,
